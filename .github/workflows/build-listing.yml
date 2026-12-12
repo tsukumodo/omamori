@@ -6,6 +6,12 @@ env:
   
 on:
   workflow_dispatch:
+  # Website/ だけの変更を main にマージしたときも自動でデプロイする（#44）。
+  # 以前はこのトリガーが無く、手動実行を忘れると本番が古いまま残った。
+  # Build Release 由来の自動発火と重なっても、下の concurrency で直列化されるだけ
+  push:
+    branches: [main]
+    paths: ['Website/**']
   workflow_run:
     workflows: [Build Release]
     types:
