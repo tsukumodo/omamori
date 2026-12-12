@@ -14,10 +14,11 @@
 | 変更の種類 | デプロイ |
 |---|---|
 | パッケージの新バージョンをリリース | `Build Release` 完了後に `Build Repo Listing` が**自動で**走る |
-| `Website/` だけを変更して main にマージ | **自動では何も起きない。** Actions から `Build Repo Listing` を**手動実行**すること |
+| `Website/` を変更して main にマージ | `Website/**` の push トリガーで `Build Repo Listing` が**自動で**走る（#44） |
+| それ以外（`tools/` だけ等）を変更して反映したい | Actions から `Build Repo Listing` を**手動実行**する |
 
-`build-listing.yml` に `push` トリガーは無い。「マージしたのに反映されない」ときは
-まずこれを疑う。ワークフローはリポジトリ変数 `PACKAGE_NAME` を参照している。
+「マージしたのに反映されない」ときは、Actions で `Build Repo Listing` が走ったか・
+デプロイが詰まっていないかをまず見る。ワークフローはリポジトリ変数 `PACKAGE_NAME` を参照している。
 
 ## バージョンアップ時に手で直す場所
 
