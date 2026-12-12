@@ -34,6 +34,8 @@ node tools/listing-preview/preview.mjs --serve --port 5000
   黙って空文字にはしない。Scriban テンプレートの契約
   （`Website/index.html` / `app.js` に埋め込まれた `{{ }}` の形）を
   壊す変更をしてしまったときに気づけることが、このツールの一番の価値なので
+- テンプレート内の HTML コメント `<!-- -->` に `{{` があると、行番号つきで
+  **stderr に警告を出す**。Scriban はコメント内のタグも実行するため（#45）
 - Node.js 22 標準ライブラリのみで動く。npm 依存は追加していない
   （`package.json` も置いていない）
 

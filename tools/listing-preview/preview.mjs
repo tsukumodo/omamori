@@ -214,7 +214,44 @@ function renderNodes(nodes, scope, filename) {
   return out;
 }
 
+// HTMLコメント <!-- ... --> の内側にある `{{` を探す（#45）。
+// Scriban はHTMLコメントを特別扱いせず、コメント内のタグも実タグとして解釈する。
+// 過去にコメント内へ for タグの表記例を書いて、コメント以降のページ全体が
+// パッケージ数ぶん複製される事故が起きた。このプレビューの簡易エンジンでも
+// コメント内のタグは同じように描画されるが、未知のプレースホルダでない限り
+// 警告が出ないため、描画前にソースを走査して別途知らせる。
+// 戻り値: { line, snippet } の配列（line は1始まりの行番号）
+function findTagsInHtmlComments(src) {
+  const found = [];
+  const commentRe = /<!--([\s\S]*?)(?:-->|$)/g;
+  let match;
+  while ((match = commentRe.exec(src)) !== null) {
+    const body = match[1];
+    const bodyStart = match.index + 4; // '<!--' の直後
+    let idx = body.indexOf('{{');
+    while (idx !== -1) {
+      const absIndex = bodyStart + idx;
+      const line = src.slice(0, absIndex).split('\n').length;
+      const lineEnd = body.indexOf('\n', idx);
+      const snippet = body.slice(idx, lineEnd === -1 ? undefined : lineEnd).trim().slice(0, 60);
+      found.push({ line, snippet });
+      idx = body.indexOf('{{', idx + 2);
+    }
+  }
+  return found;
+}
+
+function warnTagsInHtmlComments(src, filename) {
+  for (const { line, snippet } of findTagsInHtmlComments(src)) {
+    warn(
+      `HTMLコメント内にテンプレートタグがあります (${filename}:${line} "${snippet}")。` +
+        'Scriban はコメント内のタグも実行するため、本番でページが壊れることがあります。タグ表記をコメントから外してください',
+    );
+  }
+}
+
 function renderTemplate(src, data, filename) {
+  warnTagsInHtmlComments(src, filename);
   const tokens = tokenize(src);
   const { nodes, pos } = parseNodes(tokens, 0);
   if (pos < tokens.length) {
